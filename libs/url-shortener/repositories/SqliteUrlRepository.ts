@@ -145,46 +145,6 @@ export class SqliteUrlRepository implements UrlRepository {
     console.log(`[SqliteUrlRepository] Click recorded: id=${click.id}, shortUrlId=${shortUrl.id}`);
   }
 
-  async getClickCount(code: string): Promise<number> {
-    const shortUrl = await this.prisma.shortUrl.findUnique({
-      where: { code },
-      include: {
-        _count: {
-          select: { clicks: true },
-        },
-      },
-    });
-
-    return shortUrl?._count.clicks ?? 0;
-  }
-
-  // Gets the clicks
-  async getClicks(code: string, limit = 100): Promise<UrlClick[]> {
-    const shortUrl = await this.prisma.shortUrl.findUnique({
-      where: { code },
-      select: { id: true },
-    });
-
-    if (!shortUrl) return [];
-
-    const clicks = await this.prisma.shortUrlClick.findMany({
-      where: { shortUrlId: shortUrl.id },
-      orderBy: { createdAt: "desc" },
-      take: limit,
-    });
-
-    return clicks.map(
-      (click) =>
-        new UrlClick({
-          id: click.id,
-          shortUrlId: click.shortUrlId,
-          createdAt: click.createdAt,
-          ipHash: click.ipHash,
-          userAgentHash: click.userAgentHash,
-        })
-    );
-  }
-
   // Checks if the URL exists
   async exists(code: string): Promise<boolean> {
     const count = await this.prisma.shortUrl.count({

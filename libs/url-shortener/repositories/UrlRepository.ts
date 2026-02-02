@@ -12,7 +12,5 @@ export interface UrlRepository {
   findByOriginalUrl(originalUrl: string): Promise<ShortenedUrl | null>;
   findAll(): Promise<ShortenedUrl[]>;
   recordClick(code: string, options?: RecordClickOptions): Promise<void>;
-  getClickCount(code: string): Promise<number>;
-  getClicks(code: string, limit?: number): Promise<UrlClick[]>;
   exists(code: string): Promise<boolean>;
 }
